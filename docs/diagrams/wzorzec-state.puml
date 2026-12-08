@@ -1,0 +1,90 @@
+@startuml
+title Diagram klas UML – wzorzec State (cykl życia ogłoszenia)
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 6
+
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+  ArrowColor #334155
+  HeaderBackgroundColor #E2E8F0
+}
+
+class Ogloszenie {
+ {field} +LIMIT_REZERWACJI: timedelta = timedelta(hours=50)
+  +id: int
+  +sprzedajacy_id: int
+  +tytul: str
+  +autor: str
+  +przedmiot: str
+  +stan_ksiazki: str
+  +cena: float
+  +opis: str | None
+  +stan: StanOgloszenia
+  +kupujacy_id: int | None
+  +czas_rezerwacji: datetime | None
+  +Ogloszenie(id: int, sprzedajacy_id: int, tytul: str, autor: str, przedmiot: str, stan_ksiazki: str, cena: float, opis: str | None = None)
+  +zarezerwuj(kupujacy_id: int, teraz: datetime): None
+  +anuluj_rezerwacje(uzytkownik_id: int): None
+  +sprawdz_wygasniecie(teraz: datetime): None
+  +oznacz_sprzedane(uzytkownik_id: int): None
+  +edytuj(uzytkownik_id: int, czy_admin: bool, zmiany: dict): None
+  +ukryj(): None
+  +przywroc(): None
+  +nazwa_stanu(): str
+  +zmien_stan(nowy_stan: StanOgloszenia): None
+}
+
+abstract class StanOgloszenia {
+  +nazwa: str
+  +zarezerwuj(ogloszenie: Ogloszenie, kupujacy_id: int, teraz: datetime): None
+  +anuluj_rezerwacje(ogloszenie: Ogloszenie, uzytkownik_id: int): None
+  +sprawdz_wygasniecie(ogloszenie: Ogloszenie, teraz: datetime): None
+  +oznacz_sprzedane(ogloszenie: Ogloszenie, uzytkownik_id: int): None
+  +edytuj(ogloszenie: Ogloszenie, uzytkownik_id: int, czy_admin: bool, zmiany: dict): None
+  +ukryj(ogloszenie: Ogloszenie): None
+  +przywroc(ogloszenie: Ogloszenie): None
+}
+
+class Dostepne {
+  +zarezerwuj(ogloszenie: Ogloszenie, kupujacy_id: int, teraz: datetime): None
+  +edytuj(ogloszenie: Ogloszenie, uzytkownik_id: int, czy_admin: bool, zmiany: dict): None
+  +ukryj(ogloszenie: Ogloszenie): None
+}
+
+class Zarezerwowane {
+  +anuluj_rezerwacje(ogloszenie: Ogloszenie, uzytkownik_id: int): None
+  +sprawdz_wygasniecie(ogloszenie: Ogloszenie, teraz: datetime): None
+  +oznacz_sprzedane(ogloszenie: Ogloszenie, uzytkownik_id: int): None
+  +ukryj(ogloszenie: Ogloszenie): None
+}
+
+class Sprzedane
+
+class Ukryte {
+  +przywroc(ogloszenie: Ogloszenie): None
+}
+
+class Exception
+class NiedozwolonaOperacja
+
+Ogloszenie *--> "1" StanOgloszenia : stan
+
+StanOgloszenia <|-- Dostepne
+StanOgloszenia <|-- Zarezerwowane
+StanOgloszenia <|-- Sprzedane
+StanOgloszenia <|-- Ukryte
+
+Exception <|-- NiedozwolonaOperacja
+StanOgloszenia ..> NiedozwolonaOperacja : <<zgłasza>>
+
+note left of Ogloszenie
+  Kontekst wzorca State.
+  Każda akcja jest delegowana do obiektu
+  bieżącego stanu, przykładowo:
+  self.stan.zarezerwuj(self, kupujacy_id, teraz)
+end note
+@enduml
