@@ -19,7 +19,7 @@ def test_uc2_scenariusz_glowny_wyszukanie_i_rezerwacja():
     oferty = utworz_katalog()
 
     #Act
-    wyniki = wyszukaj(oferty, "analiza", cena_max=50.0)
+    wyniki = wyszukaj(oferty, "orwell", cena_max=50.0)
     wybrane = wyniki[0]
     wybrane.zarezerwuj(KUPUJACY, TERAZ)
 
@@ -27,7 +27,7 @@ def test_uc2_scenariusz_glowny_wyszukanie_i_rezerwacja():
     assert [o.id for o in wyniki] == [1]
     assert wybrane.nazwa_stanu() == "Zarezerwowane"
     assert wybrane.kupujacy_id == KUPUJACY
-    assert wyszukaj(oferty, "analiza") == []
+    assert wyszukaj(oferty, "orwell") == []
 
 def test_uc2_2a_brak_wynikow_wyszukiwania():
     """UC2, 2a, brak ogłoszeń spełniających kryteria"""
